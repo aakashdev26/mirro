@@ -1,0 +1,30 @@
+{
+  "name": "mirro",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:mongo": "node scripts/dev-mongo.js",
+    "build": "npm run build -w client",
+    "start": "node server/src/main.js",
+    "test": "vitest run",
+    "loadtest": "node scripts/loadtest.js",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "mongodb-memory-server": "^10.1.4",
+    "vitest": "^3.2.4",
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

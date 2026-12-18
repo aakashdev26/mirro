@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# builds
+client/dist/
+dist/
+build/
+*.tsbuildinfo
+
+# local data (dev MongoDB, logs)
+.data/
+*.log
+npm-debug.log*
+
+# secrets / env (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# editors / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+Thumbs.db

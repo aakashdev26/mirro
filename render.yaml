@@ -1,0 +1,23 @@
+# One-click Render blueprint (single web service running MODE=all).
+# Provide MONGO_URL (e.g. MongoDB Atlas) and REDIS_URL (Render Key Value / Upstash) in the dashboard.
+services:
+  - type: web
+    name: mirro
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: MODE
+        value: all
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

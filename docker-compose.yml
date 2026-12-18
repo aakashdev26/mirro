@@ -1,0 +1,39 @@
+# Full multi-service deployment: gateway -> api, 2x sync, worker; MongoDB + Redis.
+#   docker compose up --build      ->  http://localhost:8080
+x-app: &app
+  build: .
+  restart: unless-stopped
+  depends_on: [mongo, redis]
+  environment: &env
+    MONGO_URL: mongodb://mongo:27017/mirro
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+    ENABLE_EVAL_HOOKS: ${ENABLE_EVAL_HOOKS:-true}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  redis:
+    image: redis:7-alpine
+  api:
+    <<: *app
+    environment: { <<: *env, MODE: api, INSTANCE_ID: api }
+  sync1:
+    <<: *app
+    environment: { <<: *env, MODE: sync, INSTANCE_ID: sync1 }
+  sync2:
+    <<: *app
+    environment: { <<: *env, MODE: sync, INSTANCE_ID: sync2 }
+  worker:
+    <<: *app
+    environment: { <<: *env, MODE: worker, INSTANCE_ID: worker }
+  gateway:
+    image: nginx:1.27-alpine
+    depends_on: [api, sync1, sync2]
+    ports: ["8080:80"]
+    volumes: [./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro]
+volumes:
+  mongo-data:
